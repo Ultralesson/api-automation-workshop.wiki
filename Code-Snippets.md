@@ -60,6 +60,9 @@ public class ApiResponseDeserializer {
 
 ### EndpointsConfig.java
 
+
+EndpointsConfig.java is a class that loads API endpoint configurations from a JSON file and provides a method to retrieve specific endpoint details. 
+
 ```java
 package utilities;
 
@@ -89,6 +92,8 @@ public class EndpointsConfig {
 ```
 
 ### DataLoader.java
+
+DataLoader.java is a utility for loading data from JSON files, supporting complex data retrieval with nested structures and array indexing.
 
 ```java
 // gradle dependencies in build.gradle
@@ -139,6 +144,8 @@ public class DataLoader {
 
 ### PropertyFileUtils.java
 
+PropertyFileUtils.java is a utility class for loading properties from a configuration file, with support for environment-specific configurations based on the ENVIRONMENT system property.
+
 ```java
 package utilities;
 
@@ -174,6 +181,8 @@ public class PropertyFileUtils {
 ```
 
 ### ProductFetchResponseModel.java
+
+ProductFetchResponseModel.java defines a model for the response received when fetching products, including product details such as name, description, price, and quantity.
 
 ```java
 package models.response;
@@ -213,6 +222,8 @@ public class ProductFetchResponseModel {
 
 ### CreateCartResponseModel.java
 
+CreateCartResponseModel.java is a model for the response received upon creating a shopping cart, including fields like cart ID, user ID, and creation timestamp.
+
 ```java
 package models.response;
 
@@ -236,6 +247,8 @@ public class CreateCartResponseModel {
 ```
 ### AddCartItemRequestModel.java
 
+AddCartItemRequestModel.java represents the request model for adding an item to a cart, containing fields like product ID and quantity.
+
 ```java
 package models.request;
 
@@ -254,6 +267,8 @@ public class AddCartItemRequestModel {
 ```
 
 ### AddItemToCartResponseModel.java
+
+AddItemToCartResponseModel.java defines the response model received after adding an item to a cart, including details like cart item ID, cart ID, product ID, price, and quantity.
 
 ```java
 package models.response;
