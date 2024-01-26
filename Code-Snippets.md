@@ -55,3 +55,118 @@ public class ApiResponseDeserializer {
     }
 }
 ```
+
+### EndpointsConfig.java
+
+```java
+package utilities;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.io.InputStream;
+
+public class EndpointsConfig {
+    private static final String CONFIG_FILE = "endpoints.json";
+    private static JsonNode jsonNode;
+
+    static {
+        try (InputStream inputStream = EndpointsConfig.class.getClassLoader().getResourceAsStream(CONFIG_FILE)) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            jsonNode = objectMapper.readTree(inputStream);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static String getEndpoint(String key, String property) {
+        JsonNode endpointNode = jsonNode.path(key).path(property);
+        return endpointNode.asText();
+    }
+}
+```
+
+### DataLoader.java
+
+```java
+// gradle dependencies in build.gradle
+// implementation 'com.fasterxml.jackson.core:jackson-core:2.13.0'
+// implementation 'com.fasterxml.jackson.core:jackson-databind:2.13.0'
+
+package utilities;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.io.InputStream;
+
+public class DataLoader {
+    private static final String DATA_FOLDER = "data";
+    private static ObjectMapper objectMapper = new ObjectMapper();
+
+    public static String getData(String fileName, String keyWithIndexPath) {
+        String filePath = DATA_FOLDER + "/" + fileName + ".json";
+        try (InputStream inputStream = DataLoader.class.getClassLoader().getResourceAsStream(filePath)) {
+            JsonNode customRootNode = objectMapper.readTree(inputStream);
+            String[] keyParts = keyWithIndexPath.split("\\[|\\]|\\.");
+
+            JsonNode currentNode = customRootNode;
+            for (String keyPart : keyParts) {
+                if (!keyPart.isEmpty()) {
+                    if (currentNode.isArray() && keyPart.matches("\\d+")) {
+                        int index = Integer.parseInt(keyPart);
+                        if (index >= 0 && index < currentNode.size()) {
+                            currentNode = currentNode.get(index);
+                        } else {
+                            throw new IllegalArgumentException("Array index out of bounds");
+                        }
+                    } else {
+                        currentNode = currentNode.path(keyPart);
+                    }
+                }
+            }
+
+            return currentNode.isValueNode() ? currentNode.asText() : currentNode.toPrettyString();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+}
+```
+
+### PropertyFileUtils.java
+
+```java
+package utilities;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Properties;
+
+public class PropertyFileUtils {
+    private static final String DEFAULT_CONFIG_FILE_PATH = "src/main/resources/";
+
+    public static String getProperty(String propertyName) {
+        String env = System.getProperty("ENVIRONMENT");
+        String configFile = getConfigFile(env);
+
+        Properties properties = new Properties();
+        try (FileInputStream fileInputStream = new FileInputStream(configFile)) {
+            properties.load(fileInputStream);
+            return properties.getProperty(propertyName);
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new IllegalStateException("Could not load properties from file: " + configFile, e);
+        }
+    }
+
+    private static String getConfigFile(String env) {
+        if (env == null || env.isEmpty()) {
+            return DEFAULT_CONFIG_FILE_PATH + "config.properties"; // Default config file
+        } else {
+            return DEFAULT_CONFIG_FILE_PATH + env + ".config.properties"; // Environment-specific config file
+        }
+    }
+}
+```
