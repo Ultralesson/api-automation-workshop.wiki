@@ -293,3 +293,77 @@ public class AddItemToCartResponseModel {
 }
 
 ```
+
+### Github Actions yml file
+
+This GitHub Actions YAML file defines a workflow named "Java CI with Gradle" that is triggered on pushes to the `main` branch. It includes steps for setting up the JDK, Gradle, building the project, running tests, and reporting test results. Key components include:
+
+1. **Setup JDK 11**: Uses `actions/setup-java@v2` to set up Java Development Kit version 11.
+
+2. **Setup Gradle**: Utilizes `gradle/gradle-build-action@v2` for Gradle setup.
+
+3. **Build with Gradle**: Executes `./gradlew build` to build the project.
+
+4. **Run tests**: Runs the tests with `./gradlew test`, passing the `ENVIRONMENT` variable.
+
+5. **Extract test results**: Counts the passed and failed tests by parsing XML test result files, and sets these counts as outputs for later steps.
+
+6. **Send notification to Slack**: Uses `slackapi/slack-github-action@v1.24.0` to send a message to Slack with the test results. This step requires a `SLACK_WEBHOOK_URL` set in GitHub secrets.
+
+7. **Upload Allure Report Results**: Uploads the Allure report as a build artifact.
+
+Note: To enable Slack notifications, a `SLACK_WEBHOOK_URL` must be added to the GitHub repository's secrets. This URL is used by the Slack action to send messages to the configured Slack channel.
+
+```bash
+name: Github Action Configuration for API Test Suite
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ENVIRONMENT: "dev"
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v2
+        with:
+          java-version: '11'
+          distribution: 'adopt'
+
+      - name: Set up Gradle
+        uses: gradle/gradle-build-action@v2
+
+      - name: Build with Gradle
+        run: ./gradlew build
+
+      - name: Run tests
+        run: ./gradlew test -PENVIRONMENT=$ENVIRONMENT
+      - name: Extract test results
+        id: test_results
+        run: |
+          passes=$(grep -o '<testcase' build/test-results/test/TEST-*.xml | wc -l)
+          failures=$(grep -o '<failure' build/test-results/test/TEST-*.xml | wc -l)
+          echo "::set-output name=passes::$passes"
+          echo "::set-output name=failures::$failures"
+
+      - name: Send notification to Slack
+        uses: slackapi/slack-github-action@v1.24.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        with:
+          payload: |
+            {
+              "text": "Test Results: ${{ steps.test_results.outputs.passes }} passed, ${{ steps.test_results.outputs.failures }} failed"
+            }
+
+      - name: Upload Allure Report Results
+        uses: actions/upload-artifact@v2
+        with:
+          name: allure report
+          path: build/allure-results
+```
