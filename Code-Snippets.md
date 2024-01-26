@@ -1,5 +1,7 @@
 ### ApiResponseDeserializer.java
 
+The ApiResponseDeserializer.java class is a utility for deserializing REST API responses into Java objects, while also handling status codes and headers if present in the response type.
+
 ```java
 package utilities;
 
@@ -169,4 +171,110 @@ public class PropertyFileUtils {
         }
     }
 }
+```
+
+### ProductFetchResponseModel.java
+
+```java
+package models.response;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
+import java.util.List;
+import java.util.Map;
+
+@Data
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class ProductFetchResponseModel {
+    private int statusCode;
+    private Map<String, String> headers;
+    private List<ProductModel> products;
+
+    @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class ProductModel {
+        @JsonProperty("created_at")
+        private String createdAt;
+
+        private String name;
+        private String description;
+        private double price;
+        private int quantity;
+        private String id;
+
+        @JsonProperty("category_id")
+        private String categoryId;
+    }
+}
+
+```
+
+### CreateCartResponseModel.java
+
+```java
+package models.response;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
+import java.util.Map;
+
+@Data
+public class CreateCartResponseModel {
+    private int statusCode;
+    private Map<String, String> headers;
+    @JsonProperty("cart_id")
+    private String cartID;
+    @JsonProperty("user_id")
+    private String userID;
+    @JsonProperty("created_at")
+    private String createdAt;
+}
+
+```
+### AddCartItemRequestModel.java
+
+```java
+package models.request;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class AddCartItemRequestModel {
+    @JsonProperty("product_id")
+    private String productID;
+    private int quantity;
+}
+
+```
+
+### AddItemToCartResponseModel.java
+
+```java
+package models.response;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+
+import java.util.Map;
+
+@Data
+public class AddItemToCartResponseModel {
+    private int statusCode;
+    private Map<String, String> headers;
+    @JsonProperty("cart_item_id")
+    private String cartItemID;
+    @JsonProperty("cart_id")
+    private String cartID;
+    @JsonProperty("product_id")
+    private String productID;
+    private long price;
+    private int quantity;
+}
+
 ```
